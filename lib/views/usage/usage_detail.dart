@@ -4,7 +4,7 @@ import 'package:fl_clash/models/usage_period.dart';
 import 'package:fl_clash/providers/usage.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
 import 'package:fl_clash/widgets/widgets.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'usage.dart';
@@ -40,6 +40,18 @@ String usageDimensionTitle(BuildContext context, UsageDimension dimension) {
     UsageDimension.host => l.usageHosts,
     UsageDimension.node => l.usageNodes,
   };
+}
+
+String _maskDetailDomain(String rawName, {required bool revealed}) {
+  if (revealed || rawName.isEmpty) return rawName;
+  final parts = rawName.split('.');
+  if (parts.length <= 1) {
+    return '****';
+  }
+  final maskedFirst = parts.first.length <= 2
+      ? '****'
+      : '${parts.first.substring(0, 1)}****';
+  return [maskedFirst, ...parts.skip(1)].join('.');
 }
 
 class UsageDetailSheet extends ConsumerWidget {
@@ -153,7 +165,7 @@ Widget _part(
   );
 }
 
-class _Head extends ConsumerWidget {
+class _Head extends ConsumerStatefulWidget {
   const _Head({
     required this.dimension,
     required this.name,
@@ -165,17 +177,42 @@ class _Head extends ConsumerWidget {
   final int share;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final shown = usageItemName(context, ref, dimension, name);
+  ConsumerState<_Head> createState() => _HeadState();
+}
+
+class _HeadState extends ConsumerState<_Head> {
+  bool _revealed = false;
+
+  bool get _isDomain =>
+      widget.dimension == UsageDimension.domain ||
+      widget.dimension == UsageDimension.host;
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = usageItemName(
+      context,
+      ref,
+      widget.dimension,
+      widget.name,
+    );
+    final canToggle = _isDomain && widget.name.isNotEmpty;
+    final titleText = canToggle
+        ? _maskDetailDomain(shown, revealed: _revealed)
+        : shown;
+
     return DetailHeader(
-      well: dimension == UsageDimension.app
-          ? (size) => UsageAppMark(name: name, shown: shown, size: size)
+      well: widget.dimension == UsageDimension.app
+          ? (size) => UsageAppMark(name: widget.name, shown: shown, size: size)
           : null,
-      title: shown,
+      title: canToggle ? '$titleText ${_revealed ? "🙈" : "👁️"}' : titleText,
       subtitle: RecordLabelLine(
-        text: dimension == UsageDimension.app && shown != name ? name : '',
+        text: widget.dimension == UsageDimension.app && shown != widget.name
+            ? widget.name
+            : '',
         labels: [
-          RecordLabel(label: context.appLocalizations.usageShare(share)),
+          RecordLabel(
+            label: context.appLocalizations.usageShare(widget.share),
+          ),
         ],
       ),
     );
