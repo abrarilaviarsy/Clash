@@ -11,7 +11,7 @@ import 'package:fl_clash/providers/usage.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
 import 'package:fl_clash/widgets/widgets.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
@@ -42,6 +42,28 @@ void turnOnUsage(WidgetRef ref) {
   ref
       .read(appSettingProvider.notifier)
       .update((state) => state.copyWith(trafficStatistics: true));
+}
+
+String _maskDomainName(String rawName, {required bool revealed}) {
+  if (revealed || rawName.isEmpty) return rawName;
+  final parts = rawName.split('.');
+  if (parts.length <= 1) {
+    return '****';
+  }
+  final maskedFirst = parts.first.length <= 2
+      ? '****'
+      : '${parts.first.substring(0, 1)}****';
+  return [maskedFirst, ...parts.skip(1)].join('.');
+}
+
+Future<bool> _verifyDomainRevealAuth(
+  BuildContext context,
+  WidgetRef ref,
+) async {
+  // TODO: Sambungkan ke helper/provider Fingerprint atau Password (FP/PW)
+  // yang ada di repositori custom-mod Anda.
+  // Kembalikan true jika verifikasi FP/PW berhasil, atau false jika batal.
+  return true;
 }
 
 class UsageView extends ConsumerStatefulWidget {
@@ -397,7 +419,7 @@ String usageItemName(
   );
 }
 
-class UsageRankRow extends ConsumerWidget {
+class UsageRankRow extends ConsumerStatefulWidget {
   const UsageRankRow({
     super.key,
     required this.dimension,
@@ -411,16 +433,56 @@ class UsageRankRow extends ConsumerWidget {
   final int largest;
   final VoidCallback? onTap;
 
+  @override
+  ConsumerState<UsageRankRow> createState() => _UsageRankRowState();
+}
+
+class _UsageRankRowState extends ConsumerState<UsageRankRow> {
   static const _verticalPadding = 11.0;
+  bool _revealed = false;
+  bool _verifying = false;
+
+  bool get _isDomain =>
+      widget.dimension == UsageDimension.domain ||
+      widget.dimension == UsageDimension.host;
+
+  Future<void> _toggleReveal() async {
+    if (_verifying) return;
+
+    if (_revealed) {
+      setState(() => _revealed = false);
+      return;
+    }
+
+    setState(() => _verifying = true);
+    final allowed = await _verifyDomainRevealAuth(context, ref);
+    if (!mounted) return;
+
+    setState(() {
+      _verifying = false;
+      if (allowed) {
+        _revealed = true;
+      }
+    });
+  }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final total = rank.up + rank.down;
-    final name = usageItemName(context, ref, dimension, rank.name);
+  Widget build(BuildContext context) {
+    final total = widget.rank.up + widget.rank.down;
+    final rawName = usageItemName(
+      context,
+      ref,
+      widget.dimension,
+      widget.rank.name,
+    );
     // The names folded together have no one item to open.
-    final folded = rank.name.isEmpty && dimension != UsageDimension.app;
-    final mark = dimension == UsageDimension.app
-        ? UsageAppMark(name: rank.name, shown: name)
+    final folded =
+        widget.rank.name.isEmpty && widget.dimension != UsageDimension.app;
+    final displayName = _isDomain
+        ? _maskDomainName(rawName, revealed: _revealed)
+        : rawName;
+    final mark = widget.dimension == UsageDimension.app
+        ? UsageAppMark(name: widget.rank.name, shown: rawName)
         : null;
     return DecorationListItem(
       minVerticalPadding: _verticalPadding,
@@ -431,13 +493,13 @@ class UsageRankRow extends ConsumerWidget {
               mark.visibleSize(context) + 2 * _verticalPadding,
             ),
       leading: mark,
-      onPressed: folded ? null : onTap,
+      onPressed: folded ? null : widget.onTap,
       title: Row(
         spacing: 12,
         children: [
           Expanded(
             child: Text(
-              name,
+              displayName,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: folded
@@ -445,6 +507,19 @@ class UsageRankRow extends ConsumerWidget {
                   : null,
             ),
           ),
+          if (_isDomain && !folded)
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: _toggleReveal,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: Icon(
+                  _revealed ? Icons.visibility_off : Icons.visibility,
+                  size: 18,
+                  color: context.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
           Text(
             dashboardTraffic(total),
             style: context.listValueStyle.toTabular,
@@ -461,7 +536,7 @@ class UsageRankRow extends ConsumerWidget {
               color: SurfaceLevel.inset.colorOf(context.colorScheme),
               child: FractionallySizedBox(
                 alignment: AlignmentDirectional.centerStart,
-                widthFactor: (total / largest).clamp(0.02, 1),
+                widthFactor: (total / widget.largest).clamp(0.02, 1),
                 child: ColoredBox(color: context.colorScheme.primary),
               ),
             ),
