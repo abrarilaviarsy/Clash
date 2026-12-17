@@ -15,6 +15,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
+import 'domain_reveal_auth.dart';
 import 'usage_all.dart';
 import 'usage_detail.dart';
 import 'usage_summary.dart';
@@ -59,11 +60,8 @@ String _maskDomainName(String rawName, {required bool revealed}) {
 Future<bool> _verifyDomainRevealAuth(
   BuildContext context,
   WidgetRef ref,
-) async {
-  // TODO: Sambungkan ke helper/provider Fingerprint atau Password (FP/PW)
-  // yang ada di repositori custom-mod Anda.
-  // Kembalikan true jika verifikasi FP/PW berhasil, atau false jika batal.
-  return true;
+) {
+  return verifyDomainRevealAuth(context, ref);
 }
 
 class UsageView extends ConsumerStatefulWidget {
