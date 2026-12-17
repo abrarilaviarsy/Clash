@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/database/usage.dart';
+import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/usage_period.dart';
 import 'package:fl_clash/providers/usage.dart';
 import 'package:fl_clash/views/dashboard/style.dart';
