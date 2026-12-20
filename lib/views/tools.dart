@@ -168,16 +168,14 @@ class _AppLockItem extends ConsumerWidget {
     final appLock = ref.watch(
       appSettingProvider.select((state) => state.appLock),
     );
-    return ListItem.switchItem(
+    return ListItem.toggle(
       title: const Text('App Lock'),
-      delegate: SwitchDelegate(
-        value: appLock,
-        onChanged: (value) {
-          ref
-              .read(appSettingProvider.notifier)
-              .update((state) => state.copyWith(appLock: value));
-        },
-      ),
+      value: appLock,
+      onChanged: (value) {
+        ref
+            .read(appSettingProvider.notifier)
+            .update((state) => state.copyWith(appLock: value));
+      },
     );
   }
 }

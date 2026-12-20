@@ -136,7 +136,7 @@ class _AppLockOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
-    final textTheme = context.textTheme;
+    final textTheme = Theme.of(context).textTheme;
     return ColoredBox(
       color: colorScheme.surface,
       child: SafeArea(
