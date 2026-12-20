@@ -136,7 +136,6 @@ class _AppLockOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
-    final textTheme = Theme.of(context).textTheme;
     return ColoredBox(
       color: colorScheme.surface,
       child: SafeArea(
@@ -148,7 +147,9 @@ class _AppLockOverlay extends StatelessWidget {
               children: [
                 Text(
                   'App Locked',
-                  style: textTheme.headlineSmall?.copyWith(
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w600,
                     color: colorScheme.onSurface,
                   ),
                 ),
@@ -156,7 +157,8 @@ class _AppLockOverlay extends StatelessWidget {
                 Text(
                   'Authenticate with biometrics or your device screen lock to continue.',
                   textAlign: TextAlign.center,
-                  style: textTheme.bodyMedium?.copyWith(
+                  style: TextStyle(
+                    fontSize: 14,
                     color: colorScheme.onSurfaceVariant,
                   ),
                 ),
