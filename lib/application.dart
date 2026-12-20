@@ -30,12 +30,10 @@ Widget buildManagerStack({
       ? WindowHeaderContainer(child: child)
       : VpnManager(child: child);
   final state = AppStateManager(
-    child: AppLockManager(
-      child: CoreManager(
-        child: ConnectivityManager(
-          onConnectivityChanged: onConnectivityChanged,
-          child: platformApp,
-        ),
+    child: CoreManager(
+      child: ConnectivityManager(
+        onConnectivityChanged: onConnectivityChanged,
+        child: platformApp,
       ),
     ),
   );
@@ -167,11 +165,13 @@ class ApplicationState extends ConsumerState<Application> {
             GlobalWidgetsLocalizations.delegate,
           ],
           builder: (context, child) {
-            return buildManagerStack(
-              isDesktop: system.isDesktop,
-              onConnectivityChanged: _handleConnectivityChanged,
-              terminateSignals: _terminateSignals,
-              child: child!,
+            return AppLockManager(
+              child: buildManagerStack(
+                isDesktop: system.isDesktop,
+                onConnectivityChanged: _handleConnectivityChanged,
+                terminateSignals: _terminateSignals,
+                child: child!,
+              ),
             );
           },
           title: appName,

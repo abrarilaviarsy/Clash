@@ -147,20 +147,17 @@ class _AppLockOverlay extends StatelessWidget {
               children: [
                 Text(
                   'App Locked',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w600,
-                    color: colorScheme.onSurface,
-                  ),
+                  style: AppTextStyle.pageTitle
+                      .of(context, emphasized: true)
+                      .copyWith(color: colorScheme.onSurface),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   'Authenticate with biometrics or your device screen lock to continue.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
+                  style: AppTextStyle.subheadline
+                      .of(context)
+                      .copyWith(color: colorScheme.onSurfaceVariant),
                 ),
                 const SizedBox(height: 24),
                 FilledButton(
