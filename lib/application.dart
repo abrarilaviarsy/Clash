@@ -30,10 +30,12 @@ Widget buildManagerStack({
       ? WindowHeaderContainer(child: child)
       : VpnManager(child: child);
   final state = AppStateManager(
-    child: CoreManager(
-      child: ConnectivityManager(
-        onConnectivityChanged: onConnectivityChanged,
-        child: platformApp,
+    child: AppLockManager(
+      child: CoreManager(
+        child: ConnectivityManager(
+          onConnectivityChanged: onConnectivityChanged,
+          child: platformApp,
+        ),
       ),
     ),
   );

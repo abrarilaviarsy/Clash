@@ -68,6 +68,7 @@ class _ToolViewState extends ConsumerState<ToolsView> {
         const _ThemeItem(),
         if (system.isDesktop) const _HotkeyItem(),
         if (system.isAndroid) const _AccessItem(),
+        const _AppLockItem(),
         const _BackupItem(),
         const _AdvancedConfigItem(),
         const _GeneralItem(),
@@ -155,6 +156,28 @@ class _ThemeItem extends StatelessWidget {
       leading: const GlyphIcon(AppGlyphs.paintbrush),
       title: Text(context.appLocalizations.theme),
       widget: const ThemeView(),
+    );
+  }
+}
+
+class _AppLockItem extends ConsumerWidget {
+  const _AppLockItem();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final appLock = ref.watch(
+      appSettingProvider.select((state) => state.appLock),
+    );
+    return ListItem.switchItem(
+      title: const Text('App Lock'),
+      delegate: SwitchDelegate(
+        value: appLock,
+        onChanged: (value) {
+          ref
+              .read(appSettingProvider.notifier)
+              .update((state) => state.copyWith(appLock: value));
+        },
+      ),
     );
   }
 }
