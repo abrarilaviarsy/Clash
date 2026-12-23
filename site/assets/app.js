@@ -1,8 +1,8 @@
 (() => {
   'use strict';
 
-  const PLATFORMS = ['android', 'windows', 'macos', 'linux'];
-  const PLATFORM_NAMES = { android: 'Android', windows: 'Windows', macos: 'macOS', linux: 'Linux' };
+  const PLATFORMS = ['android'];
+  const PLATFORM_NAMES = { android: 'Android' };
   const PAGE = 15;
   const { REPO, FIRST_PAGE, parseChangelog, translate, formatDate, changelogMeta, timelineHtml } =
     globalThis.FlClashSite;
@@ -100,22 +100,6 @@
           { id: 'android-arm64.apk', kind: 'APK', title: 'arm64-v8a', note: 'noteAndroidArm64', rec: true },
           { id: 'android-armv7.apk', kind: 'APK', title: 'armeabi-v7a', note: 'noteAndroidArm32' },
           { id: 'android-amd64.apk', kind: 'APK', title: 'x86_64', note: 'noteAndroidX64' },
-        ];
-      case 'windows':
-        return [
-          { id: `windows-${goArch(arch)}-setup.exe`, kind: 'EXE', titleKey: 'winSetup', note: 'noteWinSetup', rec: true },
-          { id: `windows-${goArch(arch)}-portable.zip`, kind: 'ZIP', titleKey: 'winPortable', note: 'noteWinPortable' },
-        ];
-      case 'macos':
-        return [
-          { id: 'macos-arm64.dmg', kind: 'DMG', title: 'Apple Silicon', note: 'noteMacArm', rec: arch === 'arm64' },
-          { id: 'macos-amd64.dmg', kind: 'DMG', title: 'Intel', note: 'noteMacIntel', rec: arch !== 'arm64' },
-        ];
-      case 'linux':
-        return [
-          { id: `linux-${goArch(arch)}.deb`, kind: 'DEB', title: 'Debian / Ubuntu', short: '.deb', note: 'noteDeb', rec: true },
-          { id: `linux-${goArch(arch)}.rpm`, kind: 'RPM', title: 'Fedora / openSUSE', short: '.rpm', note: 'noteRpm' },
-          { id: `linux-${goArch(arch)}.AppImage`, kind: 'APPIMAGE', title: 'AppImage', note: 'noteAppImage' },
         ];
       default:
         return [];

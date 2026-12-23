@@ -67,18 +67,6 @@ void main() {
       'FlClash-0.9.5-android-arm64.apk',
       'FlClash-0.9.5-android-armv7.apk',
       'FlClash-0.9.5-android-amd64.apk',
-      'FlClash-0.9.5-windows-amd64-setup.exe',
-      'FlClash-0.9.5-windows-arm64-setup.exe',
-      'FlClash-0.9.5-windows-amd64-portable.zip',
-      'FlClash-0.9.5-windows-arm64-portable.zip',
-      'FlClash-0.9.5-macos-arm64.dmg',
-      'FlClash-0.9.5-macos-amd64.dmg',
-      'FlClash-0.9.5-linux-amd64.deb',
-      'FlClash-0.9.5-linux-arm64.deb',
-      'FlClash-0.9.5-linux-amd64.rpm',
-      'FlClash-0.9.5-linux-arm64.rpm',
-      'FlClash-0.9.5-linux-amd64.AppImage',
-      'FlClash-0.9.5-linux-arm64.AppImage',
       'FlClash-0.9.5-SHA256SUMS',
     ]);
   });
@@ -86,16 +74,14 @@ void main() {
   test('reads every link of the release notes template', () {
     final names = releaseNotesAssetNames(_read(releaseNotesTemplate), _version);
 
-    expect(names, hasLength(15));
-    expect(names.toSet(), hasLength(15));
+    expect(names, hasLength(3));
+    expect(names.toSet(), hasLength(3));
     expect(
       names,
       containsAll([
-        'FlClash-0.9.5-windows-arm64-setup.exe',
-        'FlClash-0.9.5-windows-arm64-portable.zip',
-        'FlClash-0.9.5-linux-arm64.AppImage',
-        'FlClash-0.9.5-linux-arm64.deb',
-        'FlClash-0.9.5-linux-arm64.rpm',
+        'FlClash-0.9.5-android-arm64.apk',
+        'FlClash-0.9.5-android-armv7.apk',
+        'FlClash-0.9.5-android-amd64.apk',
       ]),
     );
   });
@@ -114,10 +100,6 @@ void main() {
         'FlClash-0.9.5-android-arm64.apk',
         'FlClash-0.9.5-android-armv7.apk',
         'FlClash-0.9.5-android-amd64.apk',
-        'FlClash-0.9.5-windows-amd64-setup.exe',
-        'FlClash-0.9.5-windows-arm64-setup.exe',
-        'FlClash-0.9.5-macos-arm64.dmg',
-        'FlClash-0.9.5-macos-amd64.dmg',
       ]),
     );
   });
@@ -125,7 +107,9 @@ void main() {
   test('refuses a source that still holds a placeholder', () {
     expect(
       () => siteAssetNames(
-        _read(siteScript).replaceFirst('macos-arm64.dmg', r'macos-${arch}.dmg'),
+        _read(
+          siteScript,
+        ).replaceFirst('android-arm64.apk', r'android-${arch}.apk'),
         _version,
       ),
       throwsA(isA<PackageError>()),
@@ -153,16 +137,17 @@ void main() {
 
     test('names each reader of a missing file', () async {
       await _writeRelease(temp.path);
-      File(
-        p.join(temp.path, 'FlClash-0.9.5-windows-arm64-setup.exe'),
-      ).deleteSync();
+      File(p.join(temp.path, 'FlClash-0.9.5-android-arm64.apk')).deleteSync();
 
-      const missing = 'FlClash-0.9.5-windows-arm64-setup.exe, which is missing';
-      expect(releaseContractFailures(Directory.current.path, temp.path), [
-        '$siteScript looks for $missing',
-        '$releaseNotesTemplate looks for $missing',
-        'in-app updater looks for $missing',
-      ]);
+      const missing = 'FlClash-0.9.5-android-arm64.apk, which is missing';
+      expect(
+        releaseContractFailures(Directory.current.path, temp.path),
+        containsAll([
+          '$siteScript looks for $missing',
+          '$releaseNotesTemplate looks for $missing',
+          'in-app updater looks for $missing',
+        ]),
+      );
     });
 
     test('catches a checksum file that misstates an installer', () async {

@@ -253,7 +253,8 @@ void main() {
 
     final announced = at('Post to Telegram');
     expect(announced, greaterThan(at('Release')));
-    expect(announced, greaterThan(at('Push to Homebrew tap')));
+    // Disabled while building Android only (Homebrew tap push is commented out in build.yaml).
+    // expect(announced, greaterThan(at('Push to Homebrew tap')));
     expect(announced, greaterThan(at('Push to fdroid repo')));
     expect(at('Delete superseded prereleases'), steps.length - 1);
   });
